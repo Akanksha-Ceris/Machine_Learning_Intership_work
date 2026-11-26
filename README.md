@@ -1,45 +1,77 @@
-# Breast Cancer Prediction - ML Model Deployment (Flask)
+# Week 3: Unsupervised Learning & Model Evaluation
 
-End-to-end machine learning project: data preprocessing, model training, evaluation,
-serialization with Joblib, and deployment as a Flask web app + REST API.
+This project demonstrates clustering, dimensionality reduction, classification evaluation,
+cross-validation, and hyperparameter tuning using the built-in Iris dataset from scikit-learn.
+
+## Learning objectives
+
+- Apply K-Means and Agglomerative (hierarchical) clustering.
+- Choose a K-Means cluster count using the elbow method and silhouette score.
+- Visualize hierarchical clustering with a dendrogram.
+- Apply PCA and inspect explained variance.
+- Evaluate a supervised classifier using cross-validation, a confusion matrix,
+  precision, recall, F1-score, and ROC-AUC.
+- Tune hyperparameters using GridSearchCV.
 
 ## Project structure
-```
-app.py                 Flask app (web UI + /predict API)
-train_model.py         Preprocessing, training, evaluation, saves model
-model/model.joblib     Serialized scikit-learn pipeline
-model/metrics.json     Evaluation results
-templates/index.html   Web form
-confusion_matrix.png   Evaluation chart
-requirements.txt       Dependencies
-Procfile               For Render/Heroku deployment (gunicorn)
+
+```text
+Week3_ML_Project/
+├── README.md
+├── requirements.txt
+├── week3_project.py
+├── REPORT_TEMPLATE.md
+├── data/
+└── outputs/
 ```
 
-## Run locally
+## Setup
+
+Python 3.9 or newer is recommended.
+
+```bash
+python -m venv .venv
+```
+
+Activate the environment:
+
+- Windows: `.venv\\Scripts\\activate`
+- macOS/Linux: `source .venv/bin/activate`
+
+Install dependencies:
+
 ```bash
 pip install -r requirements.txt
-python train_model.py     # trains and saves model/model.joblib
-python app.py             # open http://127.0.0.1:5000
 ```
 
-## API
-`POST /predict` with JSON (any missing feature defaults to the dataset mean)
+Run the project:
+
 ```bash
-curl -X POST http://127.0.0.1:5000/predict \
-  -H "Content-Type: application/json" \
-  -d '{"mean radius": 20.5, "mean texture": 25, "mean perimeter": 135, "mean area": 1300}'
+python week3_project.py
 ```
-Response: `{"prediction": "Malignant", "confidence": 98.52}`
 
-`GET /health` -> `{"status": "ok"}`
+The script downloads no external data. It uses `sklearn.datasets.load_iris()`.
+It creates plots, CSV files, and a text summary in the `outputs/` folder.
 
-## Results
-| Model | CV Acc. | Test Acc. | F1 |
-|---|---|---|---|
-| Logistic Regression (selected) | 98.02% | 98.25% | 98.61% |
-| Random Forest | 95.82% | 95.61% | 96.55% |
+## Important methodological note
 
-## Deploy on Render (free)
-New Web Service -> connect this repo -> Build: `pip install -r requirements.txt && python train_model.py` -> Start: `gunicorn app:app`.
+Clustering is unsupervised: the algorithms do not use the Iris species labels while
+forming clusters. The labels are used only afterward to compare cluster membership
+with known species for interpretation.
 
-> Educational project only - not a medical diagnosis tool.
+Confusion matrix, precision, recall, F1-score, and ROC-AUC are supervised
+classification metrics. This project therefore evaluates a separate Random Forest
+classifier. The classifier is not presented as a clustering algorithm.
+
+The Iris dataset has three classes. ROC-AUC is calculated using a one-vs-rest
+multiclass strategy with macro averaging.
+
+## What to submit
+
+1. Upload this project folder to GitHub.
+2. Run the script and check the generated `outputs/` files.
+3. Review the actual values and write your own observations in `REPORT_TEMPLATE.md`.
+4. Include the generated output images and metrics if your evaluator expects evidence.
+
+Do not claim results that you have not generated or inspected. Results may vary slightly
+with library versions, although random seeds are fixed in this project.
